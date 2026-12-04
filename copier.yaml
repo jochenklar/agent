@@ -4,6 +4,7 @@ agent:
   choices:
     - pi
     - opencode
+    - codewhale
     - claude
     - codex
     - tau

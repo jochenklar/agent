@@ -34,7 +34,7 @@ bash: setup
 	docker compose run --rm $(AGENT) bash
 
 build:
-	docker compose build
+	docker compose build --no-cache
 
 mlx:
 	mlx_lm.server --port 4040

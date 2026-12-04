@@ -39,6 +39,19 @@ services:
       - ${WORKSPACE_PATH:-./workspace}:/home/agent/workspace
     profiles: [opencode]
 
+  codewhale:
+    <<: *common
+    build:
+      context: .
+      target: codewhale
+      args:
+        UID: ${AGENT_UID:-1000}
+        GID: ${AGENT_GID:-1000}
+    volumes:
+      - codewhale:/home/agent
+      - ${WORKSPACE_PATH:-./workspace}:/home/agent/workspace
+    profiles: [codewhale]
+
   claude:
     <<: *common
     build:
@@ -81,6 +94,7 @@ services:
 volumes:
   pi:
   opencode:
+  codewhale:
   claude:
   codex:
   tau:

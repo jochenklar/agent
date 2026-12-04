@@ -2,17 +2,18 @@
 
 Docker compose setups for various coding agents or harnesses
 ([Pi](https://pi.dev), [OpenCode](https://opencode.ai),
+[Codewhale](https://github.com/codewhale-hq/CodeWhale),
 [Claude Code](https://claude.com/claude-code),
-[Codex](https://github.com/openai/codex) and Tau). The idea is to use them with
-[copier](https://copier.readthedocs.io), e.g.:
+[Codex](https://github.com/openai/codex) and Tau). The idea is to use
+them with [copier](https://copier.readthedocs.io), e.g.:
 
 ```bash
 copier copy ~/path/to/this/repo agent
 copier copy gh:jochenklar/agent agent
 ```
 
-Copier asks which agent should be used (`pi`, `opencode`, `claude`, `codex` or
-`tau`) and renders a ready-to-use project for it.
+Copier asks which agent should be used (`pi`, `opencode`, `codewhale`,
+`claude`, `codex` or `tau`) and renders a ready-to-use project for it.
 
 ## Usage
 
@@ -34,20 +35,20 @@ volume per agent, so logins and sessions persist between runs until `make
 clean` is used.
 
 The containers run with all capabilities dropped and `no-new-privileges`, and
-the agents are started in their auto-approve modes (`claude
---dangerously-skip-permissions`, `codex --yolo`, `opencode --auto`), since the
-container is the sandbox. The host is reachable as `host.docker.internal`.
+the agents are started in their auto-approve modes (`opencode
+--auto`, `codewhale --yolo`, `claude --dangerously-skip-permissions`,
+`codex --yolo`), since the container is the sandbox. The host is reachable as `host.docker.internal`.
 
 On Linux, the container user gets the UID/GID of the current user, so files in
 the workspace have the right owner. On macOS (or as root), `1000:1000` is used.
 
 ## Setup
 
-The `.env` file needs at least an `AGENT=(pi|opencode|claude|codex|tau)`
-variable, which decides which agent is used. When using `copier copy`, it is
-created with the selected agent already set. Other variables in `.env` are
-passed to the container (e.g. API keys). The following variables are used by
-the `Makefile`:
+The `.env` file needs at least an
+`AGENT=(pi|opencode|codewhale|claude|codex|tau)` variable, which decides which
+agent is used. When using `copier copy`, it is created with the selected agent
+already set. Other variables in `.env` are passed to the container (e.g. API
+keys). The following variables are used by the `Makefile`:
 
 | Variable         | Default       | Description                                    |
 | ---------------- | ------------- | ---------------------------------------------- |
@@ -62,7 +63,7 @@ several agents can be combined in this one file.
 When running `copier copy`, `templates/<agent>/volumes.yaml` for the selected
 agent is rendered as `volumes.yaml` into the new project. The agent specific
 config files (`templates/pi/models.json`, `templates/opencode/opencode.json`,
-`templates/tau/catalog.toml`) are rendered into the root of the new project,
+`templates/codewhale/config.toml`, `templates/tau/catalog.toml`) are rendered into the root of the new project,
 but only for the agent which uses them. The `templates` directory itself is not
 copied.
 
@@ -159,6 +160,35 @@ The `opencode.json` from the template configures local models with Ollama:
   "model": "ollama/gemma4:e4b"
 }
 ```
+
+### Codewhale
+
+```yaml
+# volumes.yaml
+services:
+  codewhale:
+    volumes:
+    - ./AGENTS.md:/home/agent/.codewhale/AGENTS.md
+    - ./config.toml:/home/agent/.codewhale/config.toml
+```
+
+The `config.toml` from the template configures local models with Ollama:
+
+```toml
+provider = "ollama"
+
+[providers.ollama]
+base_url = "http://host.docker.internal:11434/v1"
+api_key = "ollama"
+model = "gemma4:e4b"
+```
+
+The `api_key` is a dummy value: Codewhale only treats Ollama on `localhost` as
+keyless and asks for a key for `host.docker.internal`.
+
+Codewhale also refuses plain `http://` base URLs which are not on `localhost`.
+Therefore, `CODEWHALE_ALLOW_INSECURE_HTTP=1` is set in the `Dockerfile`, so
+that `http://host.docker.internal` can be used.
 
 ### Claude Code
 

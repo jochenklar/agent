@@ -1,0 +1,5 @@
+services:
+  codewhale:
+    volumes:
+    - ./AGENTS.md:/home/agent/.codewhale/AGENTS.md
+    - ./config.toml:/home/agent/.codewhale/config.toml
