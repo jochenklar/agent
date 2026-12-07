@@ -48,11 +48,11 @@ RUN apk add --no-cache --update \
 RUN addgroup -g "${GID}" -S "${GROUP}"
 RUN adduser -S "${USER}" -u "${UID}" -G "${GROUP}" -h "${HOME}" -s "/bin/sh"
 
-RUN mkdir -p /home/agent/workspace /opt/env /opt/npm /opt/python
-RUN chown -R "${UID}:${GID}" "${HOME}" /home/agent/workspace /opt/env /opt/npm /opt/python
+RUN mkdir -p /work /opt/env /opt/npm /opt/python
+RUN chown -R "${UID}:${GID}" "${HOME}" /work /opt/env /opt/npm /opt/python
 
 USER "${USER}"
-WORKDIR /home/agent/workspace
+WORKDIR /work
 
 ENV VIRTUAL_ENV="/opt/env" \
     UV_PROJECT_ENVIRONMENT="/opt/env" \

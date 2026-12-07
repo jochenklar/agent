@@ -31,7 +31,7 @@ You run inside a Docker container, which is your sandbox:
 - You run as the unprivileged user `agent` (home `/home/agent`). There is no
   root access and no `sudo`, so `apk add` is not possible. If system packages
   are missing, tell the user they need to be added to the `Dockerfile`.
-- Your working directory is `/home/agent/workspace`. It is mounted from the
+- Your working directory is `/work`. It is mounted from the
   host, and changes there are what the user sees.
 - `/home/agent` is a persistent volume. Everything else (e.g. `/opt`, `/tmp`)
   is reset when the container restarts.

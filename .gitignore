@@ -10,4 +10,4 @@ __pycache__/
 /.env
 /volumes.yaml
 /skills/*
-/workspace
+/work

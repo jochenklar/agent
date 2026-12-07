@@ -29,10 +29,9 @@ The agent runs in a container based on Alpine with `bash`, `git`, `gh`, `curl`,
 `jq`, `yq`, `ripgrep`, `fd`, `make`, Node.js/npm and `uv` (with a Python
 3.14 virtualenv in `/opt/env`). The GNU versions of `coreutils`, `findutils`,
 `sed`, `grep`, `awk`, `diff` and `ps` replace the BusyBox tools, since agents
-usually expect their flags. The workspace is mounted at
-`/home/agent/workspace`. The home directory of the container is a named docker
-volume per agent, so logins and sessions persist between runs until `make
-clean` is used.
+usually expect their flags. The workspace is mounted at `/work`. The home
+directory of the container is a named docker volume per agent, so logins and
+sessions persist between runs until `make clean` is used.
 
 The containers run with all capabilities dropped and `no-new-privileges`, and
 the agents are started in their auto-approve modes (`opencode
@@ -50,10 +49,10 @@ agent is used. When using `copier copy`, it is created with the selected agent
 already set. Other variables in `.env` are passed to the container (e.g. API
 keys). The following variables are used by the `Makefile`:
 
-| Variable         | Default       | Description                                    |
-| ---------------- | ------------- | ---------------------------------------------- |
-| `AGENT`          | `pi`          | The agent to use.                              |
-| `WORKSPACE_PATH` | `./workspace` | Local path mounted as `/home/agent/workspace`. |
+| Variable         | Default  | Description                    |
+| ---------------- | -------- | ------------------------------ |
+| `AGENT`          | `pi`     | The agent to use.              |
+| `WORKSPACE_PATH` | `./work` | Local path mounted as `/work`. |
 
 Local paths (e.g. skills or config files) can be mounted into the containers
 using a `volumes.yaml` file, which is merged with `compose.yaml` if it exists.

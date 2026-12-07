@@ -3,7 +3,7 @@
 
 # set default variables for env
 AGENT ?= pi
-WORKSPACE_PATH ?= ./workspace
+WORKSPACE_PATH ?= ./work
 
 # set compose env vars
 COMPOSE_PROFILES := $(AGENT)
