@@ -2,6 +2,7 @@ agent:
   type: str
   help: Which agent should be used?
   choices:
+    - all
     - pi
     - opencode
     - codewhale
@@ -16,4 +17,3 @@ _exclude:
   - 'copier.yaml'
   - 'LICENSE'
   - 'README.md'
-  - 'templates'

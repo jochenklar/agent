@@ -1,1 +1,35 @@
-{% include 'templates/' ~ agent ~ '/volumes.yaml' %}
+services:
+{%- if agent in ['pi', 'all'] %}
+  pi:
+    volumes:
+    - ./AGENTS.md:/home/agent/.pi/agent/AGENTS.md
+    - ./models.json:/home/agent/.pi/agent/models.json
+{%- endif %}
+{%- if agent in ['opencode', 'all'] %}
+  opencode:
+    volumes:
+    - ./AGENTS.md:/home/agent/.config/opencode/AGENTS.md
+    - ./opencode.json:/home/agent/.config/opencode/opencode.json
+{%- endif %}
+{%- if agent in ['codewhale', 'all'] %}
+  codewhale:
+    volumes:
+    - ./AGENTS.md:/home/agent/.codewhale/AGENTS.md
+    - ./config.toml:/home/agent/.codewhale/config.toml
+{%- endif %}
+{%- if agent in ['claude', 'all'] %}
+  claude:
+    volumes:
+    - ./AGENTS.md:/home/agent/.claude/CLAUDE.md
+{%- endif %}
+{%- if agent in ['codex', 'all'] %}
+  codex:
+    volumes:
+    - ./AGENTS.md:/home/agent/.codex/AGENTS.md
+{%- endif %}
+{%- if agent in ['tau', 'all'] %}
+  tau:
+    volumes:
+    - ./AGENTS.md:/home/agent/.tau/AGENTS.md
+    - ./catalog.toml:/home/agent/.tau/catalog.toml
+{%- endif %}

@@ -1,0 +1,20 @@
+schema_version = 1
+
+[[providers]]
+name = "mlx"
+display_name = "MLX"
+kind = "openai-compatible"
+base_url = "http://host.docker.internal:4040/v1"
+api_key_env = "MLX_API_KEY"
+credential_name = "mlx"
+models = [
+    "mlx-community/gemma-4-E4B-it-qat-4bit",
+    "mlx-community/gemma-4-E2B-it-qat-4bit",
+]
+default_model = "mlx-community/gemma-4-E4B-it-qat-4bit"
+docs_url = "https://github.com/ml-explore/mlx-lm"
+thinking_levels = [
+    "low",
+    "medium",
+    "high",
+]

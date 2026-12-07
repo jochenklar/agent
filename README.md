@@ -12,8 +12,11 @@ copier copy ~/path/to/this/repo agent
 copier copy gh:jochenklar/agent agent
 ```
 
-Copier asks which agent should be used (`pi`, `opencode`, `codewhale`,
-`claude`, `codex` or `tau`) and renders a ready-to-use project for it.
+Copier asks which agent should be used (`all`, `pi`, `opencode`, `codewhale`,
+`claude`, `codex` or `tau`) and renders a ready-to-use project for it. With
+`all`, the project is set up for every agent at once: `volumes.yaml` combines
+the sections of all agents, all agent specific config files are rendered, and
+`AGENT=pi` is active in `.env` (switch it there to use another agent).
 
 ## Usage
 
@@ -59,12 +62,11 @@ using a `volumes.yaml` file, which is merged with `compose.yaml` if it exists.
 Since only the service for the selected `AGENT` is started, the sections for
 several agents can be combined in this one file.
 
-When running `copier copy`, `templates/<agent>/volumes.yaml` for the selected
-agent is rendered as `volumes.yaml` into the new project. The agent specific
-config files (`templates/pi/models.json`, `templates/opencode/opencode.json`,
-`templates/codewhale/config.toml`, `templates/tau/catalog.toml`) are rendered into the root of the new project,
-but only for the agent which uses them. The `templates` directory itself is not
-copied.
+When running `copier copy`, `volumes.yaml.jinja` is rendered as `volumes.yaml`
+into the new project, with the section for the selected agent (or the sections
+of all agents for `all`). The agent specific config files (`models.json`,
+`opencode.json`, `config.toml`, `catalog.toml`) are rendered from the `.jinja`
+files in the root of this repository, but only for the agent which uses them.
 
 Rules which should always be used go into `AGENTS.md`. It is copied for
 every agent and mounted as the agent's global instruction file.
@@ -72,6 +74,12 @@ every agent and mounted as the agent's global instruction file.
 Skills are not mounted by default. To use local skills, add a mount for the
 `skills` directory (its content is ignored by git) to `volumes.yaml`, e.g. for
 Pi `/home/agent/.pi/agent/skills`.
+
+The agent specific config files all use the same local models, served by
+an MLX server on the host at port 4040 (start it with `make mlx`):
+`mlx-community/gemma-4-E4B-it-qat-4bit` (the default) and
+`mlx-community/gemma-4-E2B-it-qat-4bit`. The API keys are dummy values, since
+the MLX server does not check them.
 
 Mounting local paths and configuring local models differs by agent:
 
@@ -86,25 +94,11 @@ services:
     - ./models.json:/home/agent/.pi/agent/models.json
 ```
 
-The `models.json` from the template configures local models with Ollama and
-MLX (use `make mlx` to start the MLX server):
+The rendered `models.json`:
 
 ```json
 {
   "providers": {
-    "ollama": {
-      "baseUrl": "http://host.docker.internal:11434/v1",
-      "api": "openai-completions",
-      "apiKey": "ollama",
-      "compat": {
-        "supportsDeveloperRole": false,
-        "supportsReasoningEffort": false
-      },
-      "models": [
-        { "id": "gemma4:e4b" },
-        { "id": "gemma4:e2b" }
-      ]
-    },
     "mlx": {
       "baseUrl": "http://host.docker.internal:4040/v1",
       "api": "openai-completions",
@@ -114,8 +108,8 @@ MLX (use `make mlx` to start the MLX server):
         "supportsReasoningEffort": false
       },
       "models": [
-        { "id": "mlx-community/gemma-4-E2B-it-qat-4bit" },
-        { "id": "mlx-community/gemma-4-E4B-it-qat-4bit" }
+        { "id": "mlx-community/gemma-4-E4B-it-qat-4bit" },
+        { "id": "mlx-community/gemma-4-E2B-it-qat-4bit" }
       ]
     }
   }
@@ -133,30 +127,30 @@ services:
     - ./opencode.json:/home/agent/.config/opencode/opencode.json
 ```
 
-The `opencode.json` from the template configures local models with Ollama:
+The rendered `opencode.json`:
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
   "provider": {
-    "ollama": {
+    "mlx": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "Ollama",
+      "name": "MLX",
       "options": {
-        "baseURL": "http://host.docker.internal:11434/v1",
-        "apiKey": "ollama"
+        "baseURL": "http://host.docker.internal:4040/v1",
+        "apiKey": "mlx"
       },
       "models": {
-        "gemma4:e4b": {
+        "mlx-community/gemma-4-E4B-it-qat-4bit": {
           "name": "Gemma 4 E4B"
         },
-        "gemma4:e2b": {
+        "mlx-community/gemma-4-E2B-it-qat-4bit": {
           "name": "Gemma 4 E2B"
         }
       }
     }
   },
-  "model": "ollama/gemma4:e4b"
+  "model": "mlx/mlx-community/gemma-4-E4B-it-qat-4bit"
 }
 ```
 
@@ -171,21 +165,19 @@ services:
     - ./config.toml:/home/agent/.codewhale/config.toml
 ```
 
-The `config.toml` from the template configures local models with Ollama:
+The rendered `config.toml`:
 
 ```toml
-provider = "ollama"
+provider = "mlx"
 
-[providers.ollama]
-base_url = "http://host.docker.internal:11434/v1"
-api_key = "ollama"
-model = "gemma4:e4b"
+[providers.mlx]
+kind = "openai-compatible"
+base_url = "http://host.docker.internal:4040/v1"
+api_key = "mlx"
+model = "mlx-community/gemma-4-E4B-it-qat-4bit"
 ```
 
-The `api_key` is a dummy value: Codewhale only treats Ollama on `localhost` as
-keyless and asks for a key for `host.docker.internal`.
-
-Codewhale also refuses plain `http://` base URLs which are not on `localhost`.
+Codewhale refuses plain `http://` base URLs which are not on `localhost`.
 Therefore, `CODEWHALE_ALLOW_INSECURE_HTTP=1` is set in the `Dockerfile`, so
 that `http://host.docker.internal` can be used.
 
@@ -220,29 +212,30 @@ services:
     - ./catalog.toml:/home/agent/.tau/catalog.toml
 ```
 
-The `catalog.toml` from the template configures local models with Ollama:
+The rendered `catalog.toml`:
 
 ```toml
 schema_version = 1
 
 [[providers]]
-name = "ollama"
-display_name = "Ollama"
+name = "mlx"
+display_name = "MLX"
 kind = "openai-compatible"
-base_url = "http://host.docker.internal:11434/v1"
-api_key_env = "OLLAMA_API_KEY"
-credential_name = "ollama"
+base_url = "http://host.docker.internal:4040/v1"
+api_key_env = "MLX_API_KEY"
+credential_name = "mlx"
 models = [
-    "gemma4:e4b",
-    "gemma4:e2b",
+    "mlx-community/gemma-4-E4B-it-qat-4bit",
+    "mlx-community/gemma-4-E2B-it-qat-4bit",
 ]
-default_model = "gemma4:e4b"
-docs_url = "https://example.test/ollama"
+default_model = "mlx-community/gemma-4-E4B-it-qat-4bit"
+docs_url = "https://github.com/ml-explore/mlx-lm"
 thinking_levels = [
     "low",
     "medium",
-    "high"
+    "high",
 ]
 ```
 
-**Important:** For this to work, add `OLLAMA_API_KEY=dummy` to `.env`.
+Tau reads the key from `MLX_API_KEY`. When using `copier copy`, `.env` already
+contains `MLX_API_KEY=mlx`; otherwise add it there.

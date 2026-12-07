@@ -1,0 +1,17 @@
+{
+  "providers": {
+    "mlx": {
+      "baseUrl": "http://host.docker.internal:4040/v1",
+      "api": "openai-completions",
+      "apiKey": "mlx",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false
+      },
+      "models": [
+        { "id": "mlx-community/gemma-4-E4B-it-qat-4bit" },
+        { "id": "mlx-community/gemma-4-E2B-it-qat-4bit" }
+      ]
+    }
+  }
+}

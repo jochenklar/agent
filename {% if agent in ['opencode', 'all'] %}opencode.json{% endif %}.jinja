@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "mlx": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "MLX",
+      "options": {
+        "baseURL": "http://host.docker.internal:4040/v1",
+        "apiKey": "mlx"
+      },
+      "models": {
+        "mlx-community/gemma-4-E4B-it-qat-4bit": {
+          "name": "Gemma 4 E4B"
+        },
+        "mlx-community/gemma-4-E2B-it-qat-4bit": {
+          "name": "Gemma 4 E2B"
+        }
+      }
+    }
+  },
+  "model": "mlx/mlx-community/gemma-4-E4B-it-qat-4bit"
+}
