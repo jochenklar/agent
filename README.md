@@ -222,7 +222,7 @@ name = "mlx"
 display_name = "MLX"
 kind = "openai-compatible"
 base_url = "http://host.docker.internal:4040/v1"
-api_key_env = "MLX_API_KEY"
+api_key_env = "TAU_API_KEY"
 credential_name = "mlx"
 models = [
     "mlx-community/gemma-4-E4B-it-qat-4bit",
@@ -237,5 +237,5 @@ thinking_levels = [
 ]
 ```
 
-Tau reads the key from `MLX_API_KEY`. When using `copier copy`, `.env` already
-contains `MLX_API_KEY=mlx`; otherwise add it there.
+Tau reads the key from `TAU_API_KEY`. When using `copier copy`, `.env` already
+contains `TAU_API_KEY=tau`; otherwise add it there.
