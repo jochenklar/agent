@@ -1,6 +1,6 @@
 ## base
 
-FROM alpine:latest AS agent
+FROM alpine:3.25 AS agent
 
 ARG UID=1000
 ARG GID=1000
@@ -78,7 +78,7 @@ CMD ["pi"]
 
 FROM agent AS opencode
 
-RUN npm install -g opencode-ai@latest \
+RUN npm install -g --allow-scripts=opencode-ai opencode-ai@latest \
  && opencode --version
 RUN mkdir -p /home/agent/.config/opencode
 
@@ -98,8 +98,7 @@ CMD ["codewhale", "--yolo"]
 
 FROM agent AS claude
 
-RUN npm install -g @anthropic-ai/claude-code \
- && node /opt/npm/lib/node_modules/@anthropic-ai/claude-code/install.cjs \
+RUN npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code \
  && claude --version
 RUN mkdir -p /home/agent/.claude/skills
 
